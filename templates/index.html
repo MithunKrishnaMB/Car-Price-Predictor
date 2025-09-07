@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Car Price Predictor</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Car Price Predictor</h1>
+        <p>Fill in the details below to predict the price of a car.</p>
+      </header>
+
+      <form action="/predict" method="post" class="prediction-form">
+        <div class="form-group">
+          <label for="company">Select Company:</label>
+          <select name="company" id="company" required>
+            <option value="" disabled selected>-- Choose Company --</option>
+            {% for company in companies %}
+            <option value="{{ company }}">{{ company }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="car_model">Select Model:</label>
+          <select name="car_model" id="car_model" required>
+            <option value="" disabled selected>-- Choose Model --</option>
+            {# Options will be populated by JavaScript #}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="year">Select Year of Purchase:</label>
+          <select name="year" id="year" required>
+            <option value="" disabled selected>-- Choose Year --</option>
+            {% for year in years %}
+            <option value="{{ year }}">{{ year }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="fuel_type">Select Fuel Type:</label>
+          <select name="fuel_type" id="fuel_type" required>
+            <option value="" disabled selected>-- Choose Fuel Type --</option>
+            {% for fuel in fuel_types %}
+            <option value="{{ fuel }}">{{ fuel }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="kilo_driven">Enter Kilometers Driven:</label>
+          <input
+            type="number"
+            name="kilo_driven"
+            id="kilo_driven"
+            placeholder="e.g., 50000"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <button type="submit" class="predict-button">Predict Price</button>
+        </div>
+      </form>
+
+      {% if prediction_text %}
+      <div class="result">
+        <h2>Predicted Price: ₹ {{ prediction_text }}</h2>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Include the car data script -->
+    <script src="{{ url_for('static', filename='js/carData.js') }}"></script>
+
+    <!-- Inline script to handle the dropdown logic -->
+    <script>
+      document
+        .getElementById("company")
+        .addEventListener("change", function () {
+          const companyName = this.value;
+          const modelSelect = document.getElementById("car_model");
+
+          // Clear previous options
+          modelSelect.innerHTML =
+            '<option value="" disabled selected>-- Choose Model --</option>';
+
+          // Check if the selected company exists in our data object
+          if (companyName && carData[companyName]) {
+            // Populate the model dropdown with models for the selected company
+            carData[companyName].forEach(function (model) {
+              const option = document.createElement("option");
+              option.value = model;
+              option.textContent = model;
+              modelSelect.appendChild(option);
+            });
+          }
+        });
+    </script>
+  </body>
+</html>
